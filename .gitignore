@@ -106,3 +106,6 @@ data/logs/*.log
 
 .cursor/
 .test_character_file/
+# DiceCloud config and tokens (contains sensitive credentials)
+data/dicecloud.config.json
+data/dicecloud.token.json

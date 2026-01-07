@@ -73,7 +73,7 @@ export async function importFromDiceCloud(message: Message, args: string[]): Pro
                 { name: 'Race', value: character.race.name || 'Unknown', inline: true },
                 { name: 'DiceCloud ID', value: characterId, inline: false }
             )
-            .setColor(0x2ecc71)
+            .setColor(0x2ecc71) 
             .setFooter({ text: 'Imported from DiceCloud' });
 
         await processingMessage.edit({ embeds: [successEmbed] });
@@ -88,6 +88,6 @@ export async function importFromDiceCloud(message: Message, args: string[]): Pro
 
         await processingMessage.edit({ embeds: [errorEmbed] });
 
-        throw new CharacterError(errorMessage);
+        // throw new CharacterError(errorMessage);
     }
 }

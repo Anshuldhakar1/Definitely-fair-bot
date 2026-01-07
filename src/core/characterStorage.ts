@@ -16,12 +16,12 @@ async function ensureCharactersDir(): Promise<void> {
 }
 
 /**
- * Get character file path for a user and character name
+ * Get character file path for a character name
  */
-function getCharacterFilePath(userId: string, characterName: string): string {
+function getCharacterFilePath(characterName: string): string {
   // Sanitize character name for filename
   const sanitizedName = characterName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-  return path.join(CHARACTERS_DIR, `${userId}_${sanitizedName}.json`);
+  return path.join(CHARACTERS_DIR, `${sanitizedName}.json`);
 }
 
 /**
@@ -30,7 +30,7 @@ function getCharacterFilePath(userId: string, characterName: string): string {
 export async function saveCharacter(character: Character): Promise<void> {
   await ensureCharactersDir();
   
-  const filePath = getCharacterFilePath(character.metadata.userId, character.metadata.characterName);
+  const filePath = getCharacterFilePath(character.metadata.characterName || character.basicInfo.name);
   
   try {
     const jsonData = JSON.stringify(character, null, 2);
@@ -43,8 +43,8 @@ export async function saveCharacter(character: Character): Promise<void> {
 /**
  * Load character from file
  */
-export async function loadCharacter(userId: string, characterName: string): Promise<Character | null> {
-  const filePath = getCharacterFilePath(userId, characterName);
+export async function loadCharacter(characterName: string): Promise<Character | null> {
+  const filePath = getCharacterFilePath(characterName);
   
   try {
     const jsonData = await fs.readFile(filePath, 'utf-8');
@@ -58,19 +58,18 @@ export async function loadCharacter(userId: string, characterName: string): Prom
 }
 
 /**
- * List all characters for a user
+ * List all characters
  */
-export async function listCharacters(userId: string): Promise<string[]> {
+export async function listCharacters(): Promise<string[]> {
   await ensureCharactersDir();
   
   try {
     const files = await fs.readdir(CHARACTERS_DIR);
-    const userFiles = files.filter(file => file.startsWith(`${userId}_`) && file.endsWith('.json'));
+    const characterFiles = files.filter(file => file.endsWith('.json'));
     
-    return userFiles.map(file => {
-      // Extract character name from filename: userId_charactername.json -> charactername
-      const match = file.match(/^.+?_(.+)\.json$/);
-      return match ? match[1].replace(/_/g, ' ') : file.replace('.json', '');
+    return characterFiles.map(file => {
+      // Extract character name from filename: charactername.json -> charactername
+      return file.replace('.json', '').replace(/_/g, ' ');
     });
   } catch (error) {
     throw new Error(`Failed to list characters: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -80,8 +79,8 @@ export async function listCharacters(userId: string): Promise<string[]> {
 /**
  * Delete character file
  */
-export async function deleteCharacter(userId: string, characterName: string): Promise<boolean> {
-  const filePath = getCharacterFilePath(userId, characterName);
+export async function deleteCharacter(characterName: string): Promise<boolean> {
+  const filePath = getCharacterFilePath(characterName);
   
   try {
     await fs.unlink(filePath);

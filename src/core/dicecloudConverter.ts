@@ -119,6 +119,37 @@ function calculateModifier(score: number): number {
 }
 
 /**
+ * Helper function to extract numeric value from DiceCloud property
+ */
+function extractValue(prop: any): number | null {
+  if (typeof prop === 'number') return prop;
+  if (prop?.value !== undefined) {
+    if (typeof prop.value === 'number') return prop.value;
+    if (prop.value?.value !== undefined && typeof prop.value.value === 'number') return prop.value.value;
+  }
+  if (prop?.total !== undefined && typeof prop.total === 'number') return prop.total;
+  if (prop?.baseValue?.value !== undefined && typeof prop.baseValue.value === 'number') return prop.baseValue.value;
+  return null;
+}
+
+/**
+ * Helper function to extract string value from DiceCloud property
+ */
+function extractStringValue(prop: any): string | null {
+  if (typeof prop === 'string') return prop;
+  if (prop?.value !== undefined) {
+    if (typeof prop.value === 'string') return prop.value;
+    if (prop.value?.value !== undefined && typeof prop.value.value === 'string') return prop.value.value;
+  }
+  if (prop?.calculation && typeof prop.calculation === 'string') {
+    // Remove quotes from calculation strings like "\"human\""
+    const match = prop.calculation.match(/"([^"]+)"/);
+    if (match) return match[1];
+  }
+  return null;
+}
+
+/**
  * Converts DiceCloud character data to our character schema
  */
 export function convertDiceCloudToCharacter(
@@ -133,77 +164,73 @@ export function convertDiceCloudToCharacter(
   character.metadata.created = new Date().toISOString();
   character.metadata.lastModified = new Date().toISOString();
   
+  // Parse creatureProperties array
+  const properties = dicecloudData.creatureProperties || [];
+  
   // Basic Info
   if (dicecloudData.name) character.basicInfo.name = dicecloudData.name;
   if (dicecloudData.level !== undefined) character.basicInfo.level = dicecloudData.level;
-  if (dicecloudData.xp !== undefined) character.basicInfo.experiencePoints = dicecloudData.xp;
-  if (dicecloudData.alignment) character.basicInfo.alignment = dicecloudData.alignment;
-  if (dicecloudData.background) character.basicInfo.background = dicecloudData.background;
-  if (dicecloudData.age) character.basicInfo.age = dicecloudData.age;
-  if (dicecloudData.height) character.basicInfo.height = dicecloudData.height;
-  if (dicecloudData.weight) character.basicInfo.weight = dicecloudData.weight;
-  if (dicecloudData.eyes) character.basicInfo.eyes = dicecloudData.eyes;
-  if (dicecloudData.skin) character.basicInfo.skin = dicecloudData.skin;
-  if (dicecloudData.hair) character.basicInfo.hair = dicecloudData.hair;
+  if (dicecloudData.xp !== undefined) {
+    character.basicInfo.experiencePoints = dicecloudData.xp;
+  } else if (dicecloudData.denormalizedStats?.xp !== undefined) {
+    character.basicInfo.experiencePoints = dicecloudData.denormalizedStats.xp;
+  }
   
-  // Race
-  if (dicecloudData.race) {
-    character.race.name = dicecloudData.race.name || dicecloudData.race;
-    if (dicecloudData.race.subrace) {
-      character.race.subrace = dicecloudData.race.subrace;
-    }
-    if (dicecloudData.race.traits && Array.isArray(dicecloudData.race.traits)) {
-      character.race.traits = dicecloudData.race.traits.map((t: any) => 
-        typeof t === 'string' ? t : t.name || t.description || String(t)
-      );
+  // Extract additional basic info from properties
+  for (const prop of properties) {
+    if (prop.type === 'constant' || prop.type === 'attribute') {
+      const varName = prop.variableName?.toLowerCase();
+      if (varName === 'background') {
+        const bg = extractStringValue(prop) || prop.name;
+        if (bg) character.basicInfo.background = bg;
+      } else if (varName === 'alignment') {
+        const align = extractStringValue(prop);
+        if (align) character.basicInfo.alignment = align;
+      } else if (varName === 'age') {
+        const age = extractValue(prop);
+        if (age !== null) character.basicInfo.age = age;
+      } else if (varName === 'height') {
+        const height = extractStringValue(prop);
+        if (height) character.basicInfo.height = height;
+      } else if (varName === 'weight') {
+        const weight = extractValue(prop);
+        if (weight !== null) character.basicInfo.weight = weight;
+      }
     }
   }
   
-  // Classes
-  if (dicecloudData.classes && Array.isArray(dicecloudData.classes)) {
-    character.classes = dicecloudData.classes.map((cls: any) => ({
-      name: cls.name || cls.class || String(cls),
-      level: cls.level || cls.levels || 1,
-      subclass: cls.subclass || cls.subClass || undefined,
-      hitDice: cls.hitDice || getHitDiceForClass(cls.name || cls.class),
-      hitDiceUsed: cls.hitDiceUsed || 0,
-      spellcastingAbility: cls.spellcastingAbility || undefined,
-      spellSaveDC: cls.spellSaveDC || undefined,
-      spellAttackBonus: cls.spellAttackBonus || undefined,
-    }));
-    
-    // Calculate total level
-    const totalLevel = character.classes.reduce((sum, cls) => sum + cls.level, 0);
-    character.basicInfo.level = totalLevel;
+  // Background from propertySlot with background tag
+  if (!character.basicInfo.background) {
+    for (const prop of properties) {
+      if (prop.type === 'propertySlot' && prop.slotTags?.includes('background') && prop.name) {
+        character.basicInfo.background = prop.name;
+        break;
+      }
+    }
   }
   
-  // Ability Scores
+  // Ability Scores - look for type: "attribute" with attributeType: "ability"
   const abilityMap: { [key: string]: 'STR' | 'DEX' | 'CON' | 'INT' | 'WIS' | 'CHA' } = {
-    'str': 'STR', 'strength': 'STR',
-    'dex': 'DEX', 'dexterity': 'DEX',
-    'con': 'CON', 'constitution': 'CON',
-    'int': 'INT', 'intelligence': 'INT',
-    'wis': 'WIS', 'wisdom': 'WIS',
-    'cha': 'CHA', 'charisma': 'CHA',
+    'strength': 'STR',
+    'dexterity': 'DEX',
+    'constitution': 'CON',
+    'intelligence': 'INT',
+    'wisdom': 'WIS',
+    'charisma': 'CHA',
   };
   
-  if (dicecloudData.stats || dicecloudData.abilities || dicecloudData.abilityScores) {
-    const abilities = dicecloudData.stats || dicecloudData.abilities || dicecloudData.abilityScores;
-    
-    for (const [key, value] of Object.entries(abilities)) {
-      const abilityKey = abilityMap[key.toLowerCase()];
+  for (const prop of properties) {
+    if (prop.type === 'attribute' && prop.attributeType === 'ability' && prop.variableName) {
+      const abilityKey = abilityMap[prop.variableName.toLowerCase()];
       if (abilityKey) {
-        const score = typeof value === 'number' ? value : 
-                     (value as any)?.value || (value as any)?.base || 
-                     (typeof value === 'object' ? (value as any).score : parseInt(String(value), 10));
-        
+        const score = extractValue(prop);
         if (score && score >= 1 && score <= 30) {
           const modifier = calculateModifier(score);
           character.abilityScores[abilityKey].base = score;
           character.abilityScores[abilityKey].modifier = modifier;
           
-          // Check for saving throw proficiency
-          const saveProf = (value as any)?.saveProficient || (value as any)?.savingThrowProficient || false;
+          // Check for saving throw proficiency (look for tags or proficiency field)
+          const saveProf = prop.proficiency > 0 || prop.tags?.includes('savingThrow') || false;
           character.abilityScores[abilityKey].savingThrow.proficient = saveProf;
           character.abilityScores[abilityKey].savingThrow.modifier = modifier + (saveProf ? character.proficiencyBonus : 0);
         }
@@ -211,23 +238,76 @@ export function convertDiceCloudToCharacter(
     }
   }
   
+  // Classes - look for type: "class"
+  const classes: any[] = [];
+  for (const prop of properties) {
+    if (prop.type === 'class' && prop.name) {
+      classes.push({
+        name: prop.name,
+        level: prop.level || 1,
+        subclass: prop.subclass || undefined,
+        hitDice: getHitDiceForClass(prop.name),
+        hitDiceUsed: 0,
+      });
+    }
+  }
+  if (classes.length > 0) {
+    character.classes = classes;
+    const totalLevel = classes.reduce((sum, cls) => sum + (cls.level || 1), 0);
+    character.basicInfo.level = totalLevel;
+  }
+  
+  // Race - look for type: "constant" with variableName: "race"
+  for (const prop of properties) {
+    if (prop.type === 'constant' && prop.variableName === 'race') {
+      const raceName = extractStringValue(prop);
+      if (raceName) {
+        character.race.name = raceName;
+      }
+    }
+    // Subrace
+    if (prop.type === 'constant' && prop.variableName === 'subRace') {
+      const subraceName = extractStringValue(prop);
+      if (subraceName) {
+        character.race.subrace = subraceName;
+      }
+    }
+  }
+  
   // Proficiency Bonus
-  if (dicecloudData.profBonus !== undefined) {
-    character.proficiencyBonus = dicecloudData.profBonus;
-  } else if (character.basicInfo.level) {
-    // Calculate from level
+  for (const prop of properties) {
+    if (prop.variableName === 'proficiencyBonus') {
+      const profBonus = extractValue(prop);
+      if (profBonus !== null) {
+        character.proficiencyBonus = profBonus;
+        break;
+      }
+    }
+  }
+  // Fallback: calculate from level
+  if (character.proficiencyBonus === 2 && character.basicInfo.level) {
     character.proficiencyBonus = Math.ceil(character.basicInfo.level / 4) + 1;
   }
   
-  // Skills
-  if (dicecloudData.skills && Array.isArray(dicecloudData.skills)) {
-    for (const skill of dicecloudData.skills) {
-      const skillName = skill.name || skill.skill || String(skill);
+  // Skills - look for type: "skill" with skillType: "skill"
+  const skillAbilityMap: { [key: string]: string } = {
+    'acrobatics': 'DEX', 'animal handling': 'WIS', 'arcana': 'INT', 'athletics': 'STR',
+    'deception': 'CHA', 'history': 'INT', 'insight': 'WIS', 'intimidation': 'CHA',
+    'investigation': 'INT', 'medicine': 'WIS', 'nature': 'INT', 'perception': 'WIS',
+    'performance': 'CHA', 'persuasion': 'CHA', 'religion': 'INT', 'sleight of hand': 'DEX',
+    'stealth': 'DEX', 'survival': 'WIS'
+  };
+  
+  for (const prop of properties) {
+    if (prop.type === 'skill' && prop.skillType === 'skill' && prop.name) {
+      const skillName = prop.name;
       if (character.skills[skillName]) {
-        const ability = skill.ability || character.skills[skillName].ability;
-        const proficient = skill.proficient || skill.prof || false;
-        const expertise = skill.expertise || false;
-        const modifier = skill.modifier || skill.mod || 0;
+        const ability = prop.ability ? prop.ability.toUpperCase() : 
+                       (skillAbilityMap[skillName.toLowerCase()] || character.skills[skillName].ability);
+        const proficiency = prop.proficiency || 0;
+        const proficient = proficiency > 0;
+        const expertise = proficiency >= 2;
+        const modifier = extractValue(prop) || 0;
         
         character.skills[skillName] = {
           ability: ability,
@@ -265,30 +345,53 @@ export function convertDiceCloudToCharacter(
   }
   
   // Combat Stats
-  if (dicecloudData.hp) {
-    character.combat.hitPoints.current = dicecloudData.hp.current || dicecloudData.hp.value || 0;
-    character.combat.hitPoints.max = dicecloudData.hp.max || dicecloudData.hp.maximum || dicecloudData.hp.current || 0;
-    character.combat.hitPoints.temporary = dicecloudData.hp.temp || dicecloudData.hp.temporary || 0;
+  // Hit Points
+  for (const prop of properties) {
+    if (prop.variableName === 'hitPoints') {
+      const hp = extractValue(prop);
+      if (hp !== null) {
+        character.combat.hitPoints.max = hp;
+        character.combat.hitPoints.current = hp; // Default to max, can be updated later
+      }
+    }
   }
   
-  if (dicecloudData.hitDice) {
-    character.combat.hitDice.total = dicecloudData.hitDice.total || dicecloudData.hitDice.available || 0;
-    character.combat.hitDice.available = dicecloudData.hitDice.available || dicecloudData.hitDice.total || 0;
-    character.combat.hitDice.type = dicecloudData.hitDice.type || 'd8';
+  // Death saves from creature object
+  if (dicecloudData.deathSave) {
+    character.combat.deathSaves.successes = dicecloudData.deathSave.pass || 0;
+    character.combat.deathSaves.failures = dicecloudData.deathSave.fail || 0;
   }
   
-  if (dicecloudData.ac !== undefined) {
-    character.combat.armorClass.total = dicecloudData.ac;
+  // Armor Class - look for variableName: "armorClass" or "ac"
+  for (const prop of properties) {
+    if (prop.variableName === 'armorClass' || prop.variableName === 'ac') {
+      const ac = extractValue(prop);
+      if (ac !== null) {
+        character.combat.armorClass.total = ac;
+      }
+    }
   }
   
-  if (dicecloudData.speed !== undefined) {
-    character.combat.speed.total = dicecloudData.speed;
-    character.combat.speed.base = dicecloudData.speed;
+  // Speed - look for variableName: "speed"
+  for (const prop of properties) {
+    if (prop.variableName === 'speed') {
+      const speed = extractValue(prop);
+      if (speed !== null) {
+        character.combat.speed.total = speed;
+        character.combat.speed.base = speed;
+      }
+    }
   }
   
-  if (dicecloudData.initiative !== undefined) {
-    character.combat.initiative.modifier = dicecloudData.initiative;
-    character.combat.initiative.total = dicecloudData.initiative;
+  // Initiative - look for variableName: "initiative"
+  for (const prop of properties) {
+    if (prop.variableName === 'initiative') {
+      const initiative = extractValue(prop);
+      if (initiative !== null) {
+        character.combat.initiative.modifier = initiative;
+        character.combat.initiative.total = initiative;
+      }
+    }
   }
   
   // Features

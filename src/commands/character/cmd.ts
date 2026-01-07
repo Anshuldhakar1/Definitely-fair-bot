@@ -1,6 +1,6 @@
 import type { Message } from "discord.js";
 import type { CommandExport, helpExport } from "../../types/commandTypes";
-import { ingestCharacter } from "./ingest";
+// import { ingestCharacter } from "./ingest";
 import { importFromDiceCloud } from "./dicecloudImport";
 import { CharacterError } from "../../errors/CharacterError";
 
@@ -61,8 +61,10 @@ const executeCharacter = async (message: Message, args: string[]): Promise<void>
     try {
         switch (subcommand) {
             case 'ingest':
-                await ingestCharacter(message, args.slice(1));
-                break;
+                // await ingestCharacter(message, args.slice(1));
+                // break;
+                 // TODO: Implement export
+                throw new CharacterError("Ingest command not yet implemented.");
             case 'dicecloud':
             case 'dc':
                 await importFromDiceCloud(message, args.slice(1));
@@ -90,7 +92,7 @@ const executeCharacter = async (message: Message, args: string[]): Promise<void>
         }
     } catch (error) {
         if (error instanceof CharacterError) {
-            throw error;
+            // throw error;
         }
         throw new CharacterError(`Error executing character command: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
