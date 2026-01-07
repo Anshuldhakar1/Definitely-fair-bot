@@ -1,0 +1,25 @@
+{
+  "name": "discordbot",
+  "module": "index.ts",
+  "type": "module",
+  "scripts": {
+    "dev": "bun run main.ts",
+    "prod": "bun run src/index.ts",
+    "build": "tsc",
+    "test": "bun x jest",
+    "test:ci": "bun x jest --runInBand"
+  },
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/jest": "^30.0.0",
+    "ts-jest": "^29.4.6"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "discord.js": "^14.25.1",
+    "jest": "^30.2.0"
+  }
+}
