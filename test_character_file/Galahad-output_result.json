@@ -1,0 +1,289 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "created": "2026-01-07T06:44:17.081Z",
+    "lastModified": "2026-01-07T06:44:17.087Z",
+    "userId": "",
+    "characterName": "Galahad"
+  },
+  "basicInfo": {
+    "name": "Galahad",
+    "level": 1,
+    "experiencePoints": 0,
+    "alignment": "",
+    "background": "Femalehuman"
+  },
+  "race": {
+    "name": "Human",
+    "traits": []
+  },
+  "classes": [
+    {
+      "name": "Fighter",
+      "level": 1,
+      "hitDice": "d10",
+      "hitDiceUsed": 0
+    }
+  ],
+  "abilityScores": {
+    "STR": {
+      "base": 13,
+      "modifier": 1,
+      "savingThrow": {
+        "proficient": false,
+        "modifier": 1
+      }
+    },
+    "DEX": {
+      "base": 1,
+      "modifier": -5,
+      "savingThrow": {
+        "proficient": false,
+        "modifier": -5
+      }
+    },
+    "CON": {
+      "base": 1,
+      "modifier": -5,
+      "savingThrow": {
+        "proficient": false,
+        "modifier": -5
+      }
+    },
+    "INT": {
+      "base": 11,
+      "modifier": 0,
+      "savingThrow": {
+        "proficient": false,
+        "modifier": 0
+      }
+    },
+    "WIS": {
+      "base": 11,
+      "modifier": 0,
+      "savingThrow": {
+        "proficient": false,
+        "modifier": 0
+      }
+    },
+    "CHA": {
+      "base": 11,
+      "modifier": 0,
+      "savingThrow": {
+        "proficient": false,
+        "modifier": 0
+      }
+    }
+  },
+  "proficiencyBonus": 2,
+  "skills": {
+    "Acrobatics": {
+      "ability": "DEX",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Animal Handling": {
+      "ability": "WIS",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Arcana": {
+      "ability": "INT",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Athletics": {
+      "ability": "STR",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Deception": {
+      "ability": "CHA",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "History": {
+      "ability": "INT",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Insight": {
+      "ability": "WIS",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Intimidation": {
+      "ability": "CHA",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Investigation": {
+      "ability": "INT",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Medicine": {
+      "ability": "WIS",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Nature": {
+      "ability": "INT",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Perception": {
+      "ability": "WIS",
+      "proficient": true,
+      "expertise": false,
+      "modifier": 13,
+      "passive": 23
+    },
+    "Performance": {
+      "ability": "CHA",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Persuasion": {
+      "ability": "CHA",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Religion": {
+      "ability": "INT",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Sleight of Hand": {
+      "ability": "DEX",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Stealth": {
+      "ability": "DEX",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    },
+    "Survival": {
+      "ability": "WIS",
+      "proficient": false,
+      "expertise": false,
+      "modifier": 0,
+      "passive": 10
+    }
+  },
+  "proficiencies": {
+    "armor": [],
+    "weapons": [],
+    "tools": [],
+    "languages": [],
+    "savingThrows": []
+  },
+  "combat": {
+    "hitPoints": {
+      "current": 0,
+      "max": 0,
+      "temporary": 0
+    },
+    "hitDice": {
+      "total": 0,
+      "available": 0,
+      "type": "d8"
+    },
+    "armorClass": {
+      "base": 10,
+      "armor": 0,
+      "shield": 0,
+      "dexModifier": 0,
+      "misc": 0,
+      "total": 10
+    },
+    "initiative": {
+      "modifier": 0,
+      "total": 0
+    },
+    "speed": {
+      "base": 30,
+      "armor": 0,
+      "misc": 0,
+      "total": 30
+    },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
+    "exhaustion": 0,
+    "conditions": []
+  },
+  "features": [],
+  "spells": {
+    "slots": {},
+    "known": {
+      "cantrips": []
+    },
+    "prepared": {}
+  },
+  "equipment": {
+    "currency": {
+      "cp": 0,
+      "sp": 0,
+      "ep": 0,
+      "gp": 0,
+      "pp": 0
+    },
+    "weapons": [],
+    "armor": [],
+    "items": [],
+    "attunement": {
+      "slots": 3,
+      "used": 0,
+      "items": []
+    },
+    "carryingCapacity": {
+      "current": 0,
+      "max": 0,
+      "encumbered": false,
+      "heavilyEncumbered": false
+    }
+  },
+  "personality": {
+    "traits": [],
+    "ideals": [],
+    "bonds": [],
+    "flaws": []
+  },
+  "inspiration": false,
+  "exhaustion": 0
+}

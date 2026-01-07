@@ -1,5 +1,6 @@
 import { Embed, EmbedBuilder, type Message } from "discord.js";
 import { RollError } from "../errors/RollError";
+import { CharacterError } from "../errors/CharacterError";
 
 const BOT_PREFIX = ".";
 
@@ -42,6 +43,17 @@ export const handleMessage = async (message: Message, commands: Map<string, any>
             const embed = new EmbedBuilder()
                 .setTitle('RollError')
                 .setDescription(err.variable)
+                .setColor(0xef4444);
+            await message.reply({ embeds: [embed] });
+
+            return;
+        }
+
+        if (err instanceof CharacterError) {
+            console.error("Character Error:", err.message);
+            const embed = new EmbedBuilder()
+                .setTitle('Character Error')
+                .setDescription(err.message)
                 .setColor(0xef4444);
             await message.reply({ embeds: [embed] });
 

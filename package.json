@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "discord.js": "^14.25.1",
-    "jest": "^30.2.0"
+    "jest": "^30.2.0",
+    "puppeteer": "^23.11.1"
   }
 }

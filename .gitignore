@@ -95,3 +95,14 @@ out
 # Misc
 *.pem
 .cache
+
+# Character data (keep directory structure, ignore contents)
+data/characters/*.json
+data/temp/*
+data/logs/*.log
+!data/characters/.gitkeep
+!data/temp/.gitkeep
+!data/logs/.gitkeep
+
+.cursor/
+.test_character_file/
