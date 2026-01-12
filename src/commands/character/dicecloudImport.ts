@@ -30,7 +30,7 @@ export async function importFromDiceCloud(message: Message, args: string[]): Pro
 
     try {
         // Extract character ID from URL or use as-is
-        let characterId: string;
+        let characterId: string = "";
         try {
             characterId = extractCharacterIdFromUrl(input);
         } catch (error) {
@@ -88,6 +88,10 @@ export async function importFromDiceCloud(message: Message, args: string[]): Pro
 
         await processingMessage.edit({ embeds: [errorEmbed] });
 
-        // throw new CharacterError(errorMessage);
+        setTimeout(async () => {
+            await processingMessage.delete();
+        }, 1000);
+
+        throw new CharacterError(errorMessage);
     }
 }

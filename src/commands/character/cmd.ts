@@ -73,7 +73,7 @@ const executeCharacter = async (message: Message, args: string[]): Promise<void>
                 // TODO: Implement import
                 throw new CharacterError("Import command not yet implemented. Use `.character ingest <pdf_url>` for now.");
             case 'export':
-                // TODO: Implement export
+                // TODO: Implement export 
                 throw new CharacterError("Export command not yet implemented.");
             case 'view':
                 // TODO: Implement view
@@ -92,7 +92,7 @@ const executeCharacter = async (message: Message, args: string[]): Promise<void>
         }
     } catch (error) {
         if (error instanceof CharacterError) {
-            // throw error;
+            throw error;
         }
         throw new CharacterError(`Error executing character command: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
